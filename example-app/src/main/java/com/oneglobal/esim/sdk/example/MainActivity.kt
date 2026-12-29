@@ -1,5 +1,7 @@
 package com.oneglobal.esim.sdk.example
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
@@ -25,9 +27,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat.startActivity
 import com.oneglobal.esim.sdk.EsimEventType
 import com.oneglobal.esim.sdk.EsimManager
-import com.oneglobal.esim.sdk.EsimSetupResult
 import com.oneglobal.esim.sdk.TitleAPN
 import com.oneglobal.esim.sdk.example.ui.theme.EsimSdkExampleTheme
 
@@ -42,7 +44,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         fun addLog(message: String) {
-            logsState.value = logsState.value + message
+            logsState.value += message
             Log.d("EsimManager", message)
         }
 
@@ -51,7 +53,7 @@ class MainActivity : ComponentActivity() {
             if (eventType == EsimEventType.SETUP_ESIM_SHOW_PROMPT) {
                 isLoading = true
             }
-            if (eventType == EsimEventType.SETUP_ESIM_SUCCESS || eventType == EsimEventType.SETUP_ESIM_FAILED ) {
+            if (eventType == EsimEventType.SETUP_ESIM_SUCCESS || eventType == EsimEventType.SETUP_ESIM_FAILED) {
                 isLoading = false
             }
         }
@@ -99,6 +101,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+
 @Composable
 fun MainScreen(
     esimManager: EsimManager,
@@ -121,6 +124,7 @@ fun MainScreen(
         Spacer(modifier = Modifier.height(16.dp))
         Button(onClick = {
             val privileges = esimManager.haveCarrierPrivileges()
+            addLog("Carrier privileges: $privileges")
             Toast.makeText(
                 context,
                 "Have carrier privileges: $privileges",
@@ -132,6 +136,7 @@ fun MainScreen(
         Spacer(modifier = Modifier.height(8.dp))
         Button(onClick = {
             val esimSupport = esimManager.isEsimSupported()
+            addLog("eSIM support: $esimSupport")
             Toast.makeText(context, "Esim support: $esimSupport", Toast.LENGTH_SHORT).show()
         }) {
             Text("Check eSIM Support")
@@ -155,6 +160,7 @@ fun MainScreen(
                 addLog(resultInfo)
                 Toast.makeText(context, "Esim setup: ${result.status}", Toast.LENGTH_SHORT).show()
             }.exceptionally {
+                addLog("Install eSIM error: ${it.message}")
                 Toast.makeText(context, "Error: ${it.message}", Toast.LENGTH_LONG).show()
                 null
             }.thenRun {
@@ -167,8 +173,10 @@ fun MainScreen(
         Button(onClick = {
             try {
                 val success = esimManager.setAPN(TitleAPN.ONE_GLOBAL)
+                addLog("Fix APN: $success")
                 Toast.makeText(context, "Esim APN fix: $success", Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
+                addLog("Fix APN error: ${e.message}")
                 Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_LONG).show()
             }
         }) {
@@ -177,13 +185,44 @@ fun MainScreen(
         Spacer(modifier = Modifier.height(8.dp))
         Button(onClick = {
             try {
+                esimManager.checkImsStatus().thenAccept {
+                    addLog("IMS status: ${it.imsState}, network: ${it.networkType}")
+                    Toast.makeText(context, "IMS status: $it", Toast.LENGTH_LONG).show()
+                }
+            } catch (e: Exception) {
+                addLog("IMS status error: ${e.message}")
+                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+        }) {
+            Text("Check IMS status")
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Button(onClick = {
+            try {
                 val iccids = esimManager.iccids
+                addLog("ICCIDs: ${iccids.size} found $iccids")
                 Toast.makeText(context, "Esim list: $iccids", Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
+                addLog("ICCIDs error: ${e.message}")
                 Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_LONG).show()
             }
         }) {
             Text("Get ICCIDs")
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Button(onClick = {
+            try {
+                val url = esimManager.getUniversalLinkForEsimDownload(
+                    "rsp.truphone.com",
+                    "QRF-BETTERROAMING-PMRDGIR2EARDEIT5"
+                )
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                startActivity(context, intent, null)
+            } catch (e: Exception) {
+                Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+        }) {
+            Text("install eSIM Profile with url")
         }
 
         Spacer(modifier = Modifier.height(16.dp))

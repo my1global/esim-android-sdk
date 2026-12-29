@@ -12,16 +12,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.EsimSdkExample"
         tools:targetApi="31">
-
-           <service android:name="com.oneglobal.esim.sdk.OneGlobalCarrierService"
-          android:exported="true"
-          android:label="apn"
-          android:permission="android.permission.BIND_CARRIER_SERVICES"
-          android:process=":one_global_carrier_service">
-          <intent-filter>
-              <action android:name="android.service.carrier.CarrierService"/></intent-filter>
-      </service>
-      
+        <meta-data
+            android:name="com.oneglobal.esim.mmsSupport"
+            android:value="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -33,6 +26,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <service android:name="com.oneglobal.esim.sdk.OneGlobalCarrierService"
+            android:exported="true"
+            android:label="apn"
+            android:permission="android.permission.BIND_CARRIER_SERVICES"
+            android:process=":one_global_carrier_service">
+            <intent-filter>
+                <action android:name="android.service.carrier.CarrierService"/></intent-filter>
+        </service>
     </application>
 
 </manifest>
