@@ -108,13 +108,13 @@ In your app folder add the package as a dependency
 
 ```gradle
 dependencies {
-    implementation "com.oneglobal:esim-sdk:1.1.4@aar"
+    implementation "com.oneglobal:esim-sdk:3.2.0@aar"
 }
 ```
 
 ```kotlin
 dependencies {
-    implementation("com.oneglobal:esim-sdk:1.1.4@aar")
+    implementation("com.oneglobal:esim-sdk:3.2.0@aar")
 }
 ```
 

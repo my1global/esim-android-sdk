@@ -1,3 +1,12 @@
+## esim-android-sdk-3.2.0.aar - 2026-12-23
+
+### Changed
+- Example app updated to SDK 3.2.0.
+- The SDK sets up separate APNs for data, IMS (VoLTE/VoWiFi) and call settings. The data APN no longer takes IMS traffic.
+
+### Added
+- `EsimManager.checkImsStatus()`: checks whether IMS is registered for the 1GLOBAL eSIM.
+
 ## esim-android-sdk-3.1.0.aar - 2026-02-09
 
 ### Changed
